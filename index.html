@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happiness &amp; Income Explorer — Killingsworth &amp; Kahneman (2023) Assessment</title>
+  <meta name="description" content="Estimate your emotional well-being and compare your happiness percentile across income brackets using the empirical quantile model from Killingsworth, Kahneman & Mellers (PNAS, 2023).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B365D'/%3E%3Cpath d='M7 22l6-6 4 4 8-8m-4 0h4v4' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brand-home-link">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8"/>
+            <path d="M17 7h4v4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Happiness &amp; Income Explorer</span>
+          <span class="brand-sub">Based on Killingsworth, Kahneman &amp; Mellers (PNAS, 2023)</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="header-sample-btn">Preview Sample</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="header-restart-btn" hidden>Edit Answers</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" id="top">
+
+    <!-- ================================================================
+         ASSESSMENT VIEW (4-STEP GUIDED QUESTIONNAIRE)
+         ================================================================ -->
+    <section id="assessment-view" aria-label="Happiness and Income Assessment">
+      <div class="intro-hero">
+        <div class="intro-eyebrow">Empirical Well-Being Benchmark</div>
+        <h1>How happy are you compared to peers across every income bracket?</h1>
+        <p>
+          Answer a brief set of questions modeled directly on Killingsworth’s smartphone experience sampling
+          and Kahneman &amp; Deaton’s affect survey to see where you stand across the income–happiness distribution.
+        </p>
+        <div class="intro-meta-row">
+          <span><strong>33,391</strong> employed adults</span>
+          <span><strong>1.73M</strong> real-time happiness reports</span>
+          <span><strong>100% private</strong> · computed in your browser</span>
+        </div>
+      </div>
+
+      <div class="assessment-shell">
+        <nav class="stepper" aria-label="Assessment steps">
+          <button type="button" class="step-tab active" data-step="0" id="step-tab-0">
+            <span class="step-bar"></span>
+            <span class="step-label">1. Moment Scale</span>
+          </button>
+          <button type="button" class="step-tab" data-step="1" id="step-tab-1">
+            <span class="step-bar"></span>
+            <span class="step-label">2. Yesterday’s Affect</span>
+          </button>
+          <button type="button" class="step-tab" data-step="2" id="step-tab-2">
+            <span class="step-bar"></span>
+            <span class="step-label">3. Household Income</span>
+          </button>
+          <button type="button" class="step-tab" data-step="3" id="step-tab-3">
+            <span class="step-bar"></span>
+            <span class="step-label">4. Life Context</span>
+          </button>
+        </nav>
+
+        <form id="assessment-form" class="wizard-card" novalidate>
+
+          <!-- STEP 1: MK CONTINUOUS EXPERIENCE SAMPLING -->
+          <div class="step-panel active" data-panel="0">
+            <div class="step-kicker">Step 1 of 4 · Killingsworth Continuous Scale</div>
+            <h2 class="step-title">Measure your experienced well-being</h2>
+            <p class="step-desc">
+              Killingsworth (2021) prompted participants on smartphones multiple times a day using a continuous scale from
+              “Very bad” (0) to “Very good” (100). Move both sliders to capture right now and your typical recent baseline.
+            </p>
+
+            <div class="question-block">
+              <div class="q-header">
+                <div>
+                  <label for="moment-slider" class="q-label">“How do you feel right now?”</label>
+                  <span class="q-hint">Your immediate emotional state at this exact moment.</span>
+                </div>
+                <div class="slider-readout tabular" id="moment-readout">66 <small>/100</small></div>
+              </div>
+              <input type="range" id="moment-slider" class="styled-range" min="0" max="100" value="66">
+              <div class="range-anchors">
+                <span>0 · Very bad</span>
+                <span>50 · Neutral / Midpoint</span>
+                <span>100 · Very good</span>
+              </div>
+              <span class="mood-descriptor" id="moment-descriptor">Moderately good</span>
+            </div>
+
+            <div class="question-block">
+              <div class="q-header">
+                <div>
+                  <label for="week-slider" class="q-label">Across typical moments over the past week, how have you felt?</label>
+                  <span class="q-hint">Mirrors averaging ~3 random daily experience-sampling prompts per person.</span>
+                </div>
+                <div class="slider-readout tabular" id="week-readout">65 <small>/100</small></div>
+              </div>
+              <input type="range" id="week-slider" class="styled-range" min="0" max="100" value="65">
+              <div class="range-anchors">
+                <span>0 · Very bad</span>
+                <span>50 · Neutral / Midpoint</span>
+                <span>100 · Very good</span>
+              </div>
+              <span class="mood-descriptor" id="week-descriptor">Moderately good</span>
+            </div>
+          </div>
+
+          <!-- STEP 2: KD DICHOTOMOUS AFFECT -->
+          <div class="step-panel" data-panel="1">
+            <div class="step-kicker">Step 2 of 4 · Kahneman &amp; Deaton Dichotomous Items</div>
+            <h2 class="step-title">Did you experience these feelings during a lot of the day yesterday?</h2>
+            <p class="step-desc">
+              Kahneman &amp; Deaton (2010) analyzed 450,000+ Gallup survey responses using five Yes/No questions.
+              Comparing your answers here with Step 1 reveals whether binary scales hit a ceiling effect for you.
+            </p>
+
+            <div class="kd-group-title">Positive Affect (3 items)</div>
+            <div class="kd-list">
+              <div class="kd-row">
+                <div class="kd-row-text">
+                  <strong>Happiness</strong>
+                  <span>Felt genuine happiness during a lot of yesterday</span>
+                </div>
+                <div class="toggle-pair" role="group" aria-label="Happiness yesterday">
+                  <button type="button" class="toggle-btn yes-positive" data-kd="kdHappiness" data-val="true" aria-pressed="true" id="kd-happiness-yes">Yes</button>
+                  <button type="button" class="toggle-btn" data-kd="kdHappiness" data-val="false" aria-pressed="false" id="kd-happiness-no">No</button>
+                </div>
+              </div>
+
+              <div class="kd-row">
+                <div class="kd-row-text">
+                  <strong>Enjoyment</strong>
+                  <span>Experienced enjoyment during a lot of yesterday</span>
+                </div>
+                <div class="toggle-pair" role="group" aria-label="Enjoyment yesterday">
+                  <button type="button" class="toggle-btn yes-positive" data-kd="kdEnjoyment" data-val="true" aria-pressed="true" id="kd-enjoyment-yes">Yes</button>
+                  <button type="button" class="toggle-btn" data-kd="kdEnjoyment" data-val="false" aria-pressed="false" id="kd-enjoyment-no">No</button>
+                </div>
+              </div>
+
+              <div class="kd-row">
+                <div class="kd-row-text">
+                  <strong>Frequent Smiling or Laughter</strong>
+                  <span>Smiled or laughed frequently yesterday</span>
+                </div>
+                <div class="toggle-pair" role="group" aria-label="Smiling yesterday">
+                  <button type="button" class="toggle-btn yes-positive" data-kd="kdSmiling" data-val="true" aria-pressed="true" id="kd-smiling-yes">Yes</button>
+                  <button type="button" class="toggle-btn" data-kd="kdSmiling" data-val="false" aria-pressed="false" id="kd-smiling-no">No</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="kd-group-title">“Blue” / Negative Affect (2 items)</div>
+            <div class="kd-list">
+              <div class="kd-row">
+                <div class="kd-row-text">
+                  <strong>Worry</strong>
+                  <span>Experienced worry during a lot of yesterday</span>
+                </div>
+                <div class="toggle-pair" role="group" aria-label="Worry yesterday">
+                  <button type="button" class="toggle-btn yes-negative" data-kd="kdWorry" data-val="true" aria-pressed="false" id="kd-worry-yes">Yes</button>
+                  <button type="button" class="toggle-btn" data-kd="kdWorry" data-val="false" aria-pressed="true" id="kd-worry-no">No</button>
+                </div>
+              </div>
+
+              <div class="kd-row">
+                <div class="kd-row-text">
+                  <strong>Sadness</strong>
+                  <span>Experienced sadness during a lot of yesterday</span>
+                </div>
+                <div class="toggle-pair" role="group" aria-label="Sadness yesterday">
+                  <button type="button" class="toggle-btn yes-negative" data-kd="kdSadness" data-val="true" aria-pressed="false" id="kd-sadness-yes">Yes</button>
+                  <button type="button" class="toggle-btn" data-kd="kdSadness" data-val="false" aria-pressed="true" id="kd-sadness-no">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: INCOME & HOUSEHOLD CONTEXT -->
+          <div class="step-panel" data-panel="2">
+            <div class="step-kicker">Step 3 of 4 · Income Band (Log Scale)</div>
+            <h2 class="step-title">What is your total annual household income before taxes?</h2>
+            <p class="step-desc">
+              The 2023 study analyzed US employed adults earning $10,000 to $500,000+ (median $85,000/yr).
+              Choose USD directly, or pick a local currency to map via purchasing-power parity (PPP).
+            </p>
+
+            <div class="question-block">
+              <div class="currency-bar">
+                <div class="currency-tabs" role="tablist" aria-label="Currency selection">
+                  <button type="button" class="currency-tab active" data-currency="USD" id="cur-USD">USD ($)</button>
+                  <button type="button" class="currency-tab" data-currency="INR" id="cur-INR">INR (₹ · PPP)</button>
+                  <button type="button" class="currency-tab" data-currency="EUR" id="cur-EUR">EUR (€ · PPP)</button>
+                  <button type="button" class="currency-tab" data-currency="GBP" id="cur-GBP">GBP (£ · PPP)</button>
+                </div>
+                <span class="ppp-note" id="ppp-note">Direct US household income (matches study currency)</span>
+              </div>
+
+              <div class="income-input-row">
+                <div class="input-money-wrap">
+                  <span class="currency-prefix" id="currency-prefix">$</span>
+                  <input type="number" id="income-input" class="money-input tabular" min="0" step="1000" value="85000" aria-label="Annual household income before taxes">
+                </div>
+                <div class="usd-equiv-badge tabular" id="usd-equiv-badge">Study scale: $85,000 / yr</div>
+              </div>
+
+              <label for="income-log-slider" class="sr-only">Adjust annual income on a logarithmic scale</label>
+              <input type="range" id="income-log-slider" class="styled-range income-range" min="0" max="100" step="0.5" value="51.7">
+              <div class="range-anchors tabular" id="income-range-anchors">
+                <span>$10k</span>
+                <span>$45k</span>
+                <span>$100k threshold</span>
+                <span>$250k</span>
+                <span>$625k+</span>
+              </div>
+
+              <div class="bracket-chips" id="bracket-chips" aria-label="Quick income presets"></div>
+            </div>
+
+            <div class="meta-fields">
+              <div class="field-group">
+                <label for="employment-select">Employment Status</label>
+                <select id="employment-select" class="field-select">
+                  <option value="employed" selected>Employed (matches study sample)</option>
+                  <option value="self-employed">Self-employed / Freelance</option>
+                  <option value="student">Student / In training</option>
+                  <option value="retired">Retired or not currently employed</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="age-select">Age Group</label>
+                <select id="age-select" class="field-select">
+                  <option value="18-29">18 – 29</option>
+                  <option value="30-44" selected>30 – 44 (study median: 33)</option>
+                  <option value="45-65">45 – 65</option>
+                  <option value="65+">Over 65</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: LIFE CIRCUMSTANCES BENCHMARKED IN THE PAPER -->
+          <div class="step-panel" data-panel="3">
+            <div class="step-kicker">Step 4 of 4 · Everyday Circumstances &amp; Benchmarks</div>
+            <h2 class="step-title">Which of these factors apply to you right now?</h2>
+            <p class="step-desc">
+              Killingsworth &amp; Kahneman emphasize that income’s effect is modest compared with everyday life circumstances.
+              Select any that apply to contextualize your score against the paper’s empirical benchmarks.
+            </p>
+
+            <div class="circumstance-grid">
+              <label class="choice-card" for="chk-married">
+                <input type="checkbox" id="chk-married">
+                <div>
+                  <strong>Married / Long-Term Partner</strong>
+                  <span>KD benchmark: ~½ the emotional effect of a 4× income gap.</span>
+                </div>
+              </label>
+
+              <label class="choice-card" for="chk-weekend">
+                <input type="checkbox" id="chk-weekend">
+                <div>
+                  <strong>Checking In on a Weekend / Day Off</strong>
+                  <span>KD benchmark: roughly equal to a 4× income difference.</span>
+                </div>
+              </label>
+
+              <label class="choice-card" for="chk-caregiver">
+                <input type="checkbox" id="chk-caregiver">
+                <div>
+                  <strong>Active Caregiver</strong>
+                  <span>KD benchmark: emotional weight ≈ equal to a 4× income gap.</span>
+                </div>
+              </label>
+
+              <label class="choice-card" for="chk-headache">
+                <input type="checkbox" id="chk-headache">
+                <div>
+                  <strong>Headache or Physical Pain Today</strong>
+                  <span>KD benchmark: &gt;3× larger impact than a 4× income difference.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="misery-box">
+              <h3>Optional · Non-Financial Emotional Burdens</h3>
+              <p>
+                Killingsworth et al. note that beyond $100,000, remaining miseries—such as heartbreak, bereavement, or clinical
+                depression—are rarely alleviated by higher income. (Optional; educational context only.)
+              </p>
+              <div class="misery-pills">
+                <label class="misery-pill" for="chk-heartbreak">
+                  <input type="checkbox" id="chk-heartbreak">
+                  <span>Recent heartbreak</span>
+                </label>
+                <label class="misery-pill" for="chk-bereavement">
+                  <input type="checkbox" id="chk-bereavement">
+                  <span>Grief / bereavement</span>
+                </label>
+                <label class="misery-pill" for="chk-depression">
+                  <input type="checkbox" id="chk-depression">
+                  <span>Persistent low mood</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- WIZARD NAVIGATION -->
+          <div class="wizard-footer">
+            <button type="button" class="btn btn-secondary" id="btn-prev" disabled>Back</button>
+            <button type="button" class="btn btn-primary" id="btn-next">Continue</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit" hidden>Calculate &amp; Compare My Happiness</button>
+          </div>
+        </form>
+
+        <div class="sample-link-row">
+          Just exploring?
+          <button type="button" class="text-link-btn" id="inline-sample-btn">Load a sample profile ($85k earner)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         RESULTS & INTERACTIVE COMPARISON VIEW
+         ================================================================ -->
+    <section id="results-view" class="results-view" aria-label="Your Happiness Comparison Results">
+
+      <div class="results-top-bar">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-answers">← Edit My Answers</button>
+        <div class="results-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-summary">Copy Summary</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-link">Share Link</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-download-card">Download Scorecard (PNG)</button>
+        </div>
+      </div>
+
+      <!-- HERO VERDICT -->
+      <div class="verdict-card">
+        <div>
+          <div class="verdict-eyebrow">Your Empirical Standing</div>
+          <h2 class="verdict-headline" id="verdict-headline">Happier than 60% of peers in your income bracket</h2>
+          <p class="verdict-summary" id="verdict-summary"></p>
+          <div class="regime-tag" id="verdict-regime-tag">Steady Climb Regime</div>
+        </div>
+        <div class="verdict-stats tabular">
+          <div class="v-stat">
+            <div class="v-stat-value" id="stat-score">66.0</div>
+            <div class="v-stat-label">Estimated MK Happiness Score (0–100)</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-value" id="stat-peer-pct">60th</div>
+            <div class="v-stat-label" id="stat-peer-label">Percentile at your income</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-value" id="stat-overall-pct">61st</div>
+            <div class="v-stat-label">Percentile vs. study median ($85k)</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-value" id="stat-kd-affect">100%</div>
+            <div class="v-stat-label">KD Positive Affect (study avg: 89%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE FIGURE 2 QUANTILE CHART + WHAT-IF SIMULATOR -->
+      <div class="result-section">
+        <div class="section-head">
+          <div>
+            <h2>Where You Sit on the Income–Happiness Landscape</h2>
+            <p>Piecewise quantile curves reconstructed from Fig. 2 &amp; Table 1 of Killingsworth, Kahneman &amp; Mellers (2023).</p>
+          </div>
+        </div>
+
+        <div class="chart-stage" id="quantile-chart-container" aria-label="Interactive quantile chart comparing your score across income brackets"></div>
+
+        <div class="simulator-bar">
+          <div class="sim-top">
+            <label for="sim-income-slider">Compare your happiness against people in ANY other salary bracket:</label>
+            <span class="sim-income-readout tabular" id="sim-income-readout">$150,000 / yr</span>
+          </div>
+          <input type="range" id="sim-income-slider" class="styled-range income-range" min="0" max="100" step="0.5" value="65.5">
+          <div class="range-anchors tabular">
+            <span>$10k</span>
+            <span>$30k</span>
+            <span>$60k</span>
+            <span>$100k threshold</span>
+            <span>$250k</span>
+            <span>$625k+</span>
+          </div>
+          <div class="sim-metrics-grid tabular">
+            <div class="sim-metric">
+              <strong id="sim-rank-val">54th percentile</strong>
+              <span>Where your current score ranks among <span id="sim-rank-income">$150k</span> earners</span>
+            </div>
+            <div class="sim-metric">
+              <strong id="sim-median-gap">+1.8 pts vs. median</strong>
+              <span>Gap between your score and the <span id="sim-median-income">$150k</span> median (<span id="sim-median-score">64.2</span>)</span>
+            </div>
+            <div class="sim-metric">
+              <strong id="sim-projected-val">66.9 / 100 (+0.9)</strong>
+              <span>Cross-sectional curve value for your percentile at that income*</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CROSS-INCOME COMPARISON MATRIX -->
+      <div class="result-section">
+        <div class="section-head">
+          <div>
+            <h2>Your Happiness Across Every Income Range</h2>
+            <p>See how your exact happiness score stacks up against peers from $20k to $500k+/yr (vertical tick marks each bracket’s 50th percentile median).</p>
+          </div>
+        </div>
+        <div class="bracket-rows" id="bracket-comparison-rows"></div>
+      </div>
+
+      <!-- TWO-COLUMN DEEP INSIGHTS -->
+      <div class="insights-grid">
+        <!-- KD CEILING EFFECT PANEL -->
+        <div class="insight-panel">
+          <h3>Continuous vs. Dichotomous Measurement</h3>
+          <p class="sub">Comparing your MK continuous score with Kahneman &amp; Deaton’s Yes/No ceiling.</p>
+
+          <div class="kd-meter">
+            <div class="kd-meter-head tabular">
+              <span>Positive Affect (Happiness, Enjoyment, Smiling)</span>
+              <span id="kd-pos-label">100%</span>
+            </div>
+            <div class="kd-meter-bar">
+              <div class="kd-meter-fill" id="kd-pos-fill" style="width: 100%"></div>
+              <div class="kd-benchmark-pin" style="left: 89%" title="KD high-income average: 89%"></div>
+            </div>
+          </div>
+
+          <div class="kd-meter">
+            <div class="kd-meter-head tabular">
+              <span>Not-Blue Affect (Absence of Worry &amp; Sadness)</span>
+              <span id="kd-notblue-label">100%</span>
+            </div>
+            <div class="kd-meter-bar">
+              <div class="kd-meter-fill" id="kd-notblue-fill" style="width: 100%"></div>
+              <div class="kd-benchmark-pin" style="left: 81%" title="KD high-income average: 81%"></div>
+            </div>
+          </div>
+
+          <p style="font-size: 0.74rem; color: var(--ink-muted); margin: 4px 0 0;">
+            Red vertical markers indicate KD’s high-income averages (89% positive affect, 81% not-blue).
+          </p>
+
+          <div class="kd-callout" id="kd-ceiling-insight"></div>
+        </div>
+
+        <!-- EFFECT SIZE & CIRCUMSTANCES PANEL -->
+        <div class="insight-panel">
+          <h3>Effect Size &amp; Life Circumstances</h3>
+          <p class="sub">Relative emotional impact vs. a ~4× income gap (reported in KD 2010 &amp; cited in 2023).</p>
+
+          <div class="bench-list" id="benchmark-bars">
+            <div class="bench-row" data-factor="headache">
+              <span>A Headache</span>
+              <div class="bench-track"><div class="bench-fill" style="width: 100%; background: var(--terracotta);"></div></div>
+              <span class="tabular">&gt;3× larger</span>
+            </div>
+            <div class="bench-row">
+              <span>~4× Income Gap</span>
+              <div class="bench-track"><div class="bench-fill" style="width: 31%; background: var(--navy);"></div></div>
+              <span class="tabular">1.0× base</span>
+            </div>
+            <div class="bench-row" data-factor="caregiver">
+              <span>Being a Caregiver</span>
+              <div class="bench-track"><div class="bench-fill" style="width: 31%; background: var(--ink-muted);"></div></div>
+              <span class="tabular">≈ Equal</span>
+            </div>
+            <div class="bench-row" data-factor="weekend">
+              <span>A Weekend</span>
+              <div class="bench-track"><div class="bench-fill" style="width: 31%; background: var(--teal);"></div></div>
+              <span class="tabular">≈ Equal</span>
+            </div>
+            <div class="bench-row" data-factor="married">
+              <span>Being Married</span>
+              <div class="bench-track"><div class="bench-fill" style="width: 15.5%; background: var(--amber);"></div></div>
+              <span class="tabular">~½× effect</span>
+            </div>
+          </div>
+
+          <div class="circumstance-notes" id="circumstance-notes"></div>
+        </div>
+      </div>
+
+      <!-- METHODOLOGY & SCIENTIFIC CAVEATS -->
+      <details class="methodology-card">
+        <summary>
+          <span>Methodology, Quantile Slopes &amp; Important Scientific Caveats</span>
+          <span>▾</span>
+        </summary>
+        <div class="methodology-body">
+          <div>
+            <p>
+              <strong>Empirical Calibration:</strong> Quantile curves use the exact natural-log piecewise slopes below and above
+              $100,000/yr reported in Fig. 2 and Table 1 of Killingsworth, Kahneman &amp; Mellers (<em>PNAS</em>, 2023):
+              5th pct (2.34 → 0.25), 10th (1.75 → 0.52), 15th (1.90 → 0.34, P = 0.0002), 20th (1.84 → 0.62), 25th (1.52 → 1.12),
+              30th (1.32 → 1.21), 35th (1.26 → 1.21), 50th (1.25 → 1.47), 70th (1.18 → 1.92), and 85th (0.78 → 1.99, P = 0.023).
+            </p>
+            <p>
+              <strong>Composite Estimate:</strong> Because MK averaged multiple real-time samples per participant, your person-level
+              score blends your typical past-week baseline (55%), right-now state (35%), and yesterday’s KD affect items (10%).
+            </p>
+          </div>
+          <div>
+            <p>
+              <strong>*Cross-Sectional, Not Causal:</strong> As the authors explicitly emphasize, these curves represent cross-sectional
+              associations among 33,391 employed US adults (ages 18–65), not proof that raising an individual’s salary will automatically
+              produce an identical gain.
+            </p>
+            <p>
+              <strong>Modest Overall Effect:</strong> The correlation between average happiness and log(income) is <em>r</em> = 0.09
+              (~5 points between $15k and $250k medians). This tool is for educational self-reflection and is not a clinical assessment.
+            </p>
+          </div>
+        </div>
+      </details>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      Source: Killingsworth, M. A., Kahneman, D., &amp; Mellers, B. (2023).
+      <em>Income and emotional well-being: A conflict resolved.</em>
+      <a href="https://doi.org/10.1073/pnas.2208661120" target="_blank" rel="noopener noreferrer">PNAS 120(10), e2208661120</a>.
+      Open data: <a href="https://osf.io/qye4a/" target="_blank" rel="noopener noreferrer">OSF</a>.
+    </div>
+    <div>Runs entirely in your browser · No data leaves your device</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
